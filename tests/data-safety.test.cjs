@@ -19,6 +19,23 @@ test("date parsing rejects invalid dates and partial matches", () => {
   }
 });
 
+test("weekday-prefixed teacher headers normalize without weakening date validation", () => {
+  for (const [input, expected] of [
+    ["Thứ 7 - 26/12/2026", "26/12/2026"],
+    ["Chủ nhật - 27/12/2026", "27/12/2026"],
+    ["Thứ Sáu - 01/01/2027", "01/01/2027"],
+    ["Thứ Hai — 04/01/2027", "04/01/2027"],
+    ["THỨ BA: 05/01/2027", "05/01/2027"],
+    ["Thứ 7\n26/12/2026", "26/12/2026"],
+    ["Thứ Bảy - 2026-12-26", "26/12/2026"],
+  ]) assert.equal(normalizeDate(input), expected, input);
+  for (const input of ["Thứ 7 - 31/02/2026", "Thứ 7 - abc26/12/2026xyz",
+    "Báo cáo ngày 26/12/2026", "Thứ 7 - 26/12/2026 - 27/12/2026",
+    "Thứ 726/12/2026", "Thứ 7 - 2026-12-29extra"]) {
+    assert.equal(normalizeDate(input), null, input);
+  }
+});
+
 test("Vietnam month and year roll over independently of server timezone", () => {
   assert.deepEqual(getVietnamDateParts(new Date("2026-12-31T17:00:00Z")), { month: 1, year: 2027 });
   assert.deepEqual(getVietnamDateParts(new Date("2026-12-31T16:59:59Z")), { month: 12, year: 2026 });
@@ -66,6 +83,27 @@ test("new day is written, and retrying the same payload is idempotent", async ()
   assert.equal(s.sheet.saves, 1);
   assert.equal((await s.send([entry()])).body.results[0].ok, true);
   assert.equal(s.sheet.saves, 1);
+});
+
+test("writes 26 December to the existing weekday-labelled Ms Tran header", async () => {
+  const s = setup({ headers: [[3, "Thứ 7 - 26/12/2026"], [6, "Chủ nhật - 27/12/2026"]] });
+  const result = await s.send([entry({ date: "26/12/2026" })]);
+  assert.equal(result.body.results[0].ok, true);
+  assert.deepEqual(s.values(), ["Đạt", "80%", "Objectives: Fractions"]);
+  assert.equal(s.sheet.saves, 1);
+});
+
+test("month status recognises filled weekday-labelled dates", async () => {
+  const s = setup({ headers: [[3, "Thứ 7 - 26/12/2026"], [6, "Chủ nhật - 27/12/2026"]],
+    values: ["Đạt", "80%", "Already saved"] });
+  const { GET } = createLoader({
+    "next/server": nextServer,
+    "@/app/lib/googleSheet": { getSpreadsheet: async () => ({ sheetsByTitle: { Teacher: s.sheet } }) },
+    "@/app/lib/dateUtils": { normalizeDate, getVietnamDateParts: () => ({ month: 12, year: 2026 }) },
+  })("app/api/get-month-status/route.ts");
+  const result = await GET(new Request("http://localhost/api/get-month-status?teacher=Teacher&student=Student%20A"));
+  assert.equal(result.status, 200);
+  assert.deepEqual((await result.json()).filledDates, [{ date: "26/12/2026", day: 26 }]);
 });
 
 test("existing data is unchanged without explicit update consent", async () => {

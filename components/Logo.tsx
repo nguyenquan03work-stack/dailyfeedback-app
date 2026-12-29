@@ -1,12 +1,9 @@
-// ---------------------------------------------------------------------------
-// Logo K-Maths hiển thị trên thanh tiêu đề (đặt trong khung trắng bo góc để
-// nổi bật trên nền xanh navy của header). File ảnh: public/logo.png
-// ---------------------------------------------------------------------------
-export default function Logo({ className = "h-12" }: { className?: string }) {
+export default function Logo() {
   return (
-    <div className={`flex shrink-0 items-center rounded-lg bg-white px-2 py-1.5 shadow-sm ${className}`}>
+    <div className="brand" aria-label="K-Maths — Daily Feedback">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.png" alt="K-Maths" className="h-full w-auto object-contain" />
+      <img src="/icons/icon-192.png" alt="" width={48} height={48} />
+      <span><strong>K-MATHS</strong><small>DAILY FEEDBACK</small></span>
     </div>
   );
 }

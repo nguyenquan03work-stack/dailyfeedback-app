@@ -497,7 +497,7 @@ export default function FeedbackForm() {
             disabled={!canCapture || processing || photos.length >= MAX_PHOTOS}
             className="flex items-center justify-center gap-2 rounded-lg bg-brand-700 px-3 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-800 disabled:opacity-40"
           >
-            <CameraIcon /> Chụp thêm ảnh
+            <CameraIcon /> Chụp ảnh
           </button>
           <button
             type="button"
@@ -505,7 +505,7 @@ export default function FeedbackForm() {
             disabled={!canCapture || processing || photos.length >= MAX_PHOTOS}
             className="rounded-lg border border-brand-700 bg-white px-3 py-3 text-sm font-semibold text-brand-800 shadow-sm hover:bg-brand-50 disabled:opacity-40"
           >
-            Chọn nhiều ảnh
+            Thư viện
           </button>
         </div>
         <p className="text-center text-xs text-slate-500">
