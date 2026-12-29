@@ -42,7 +42,13 @@ export function normalizeDate(input: unknown): string | null {
   }
 
   if (typeof input !== "string") return null;
-  const s = input.trim();
+  // Primary teacher tabs use headers such as "Thứ 7 - 26/12/2026".
+  // Strip only a recognised weekday prefix, then validate the entire date.
+  // Arbitrary text, impossible dates and partial ISO matches remain invalid.
+  const s = input.trim().replace(
+    /^(?:Thứ\s*(?:[2-7]|Hai|Ba|Tư|Năm|Sáu|Bảy)|Chủ\s*Nhật)(?=\s|[-–—:,])\s*(?:[-–—:,]\s*)?/iu,
+    ""
+  ).trim();
   if (!s) return null;
 
   let m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/); // ISO
